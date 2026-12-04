@@ -6,24 +6,32 @@
 <meta name="theme-color" content="#111418">
 <title>相場ボード</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0f1114);--card:light-dark(#fff,#181b20);--ink:light-dark(#15171a,#eceef1);--sub:light-dark(#6b7078,#9aa0a8);--line:light-dark(#e4e6ea,#262a31);--up:#e0403f;--dn:#2f7fe0;--upbg:light-dark(rgba(224,64,63,.16),rgba(224,64,63,.24));--dnbg:light-dark(rgba(47,127,224,.16),rgba(47,127,224,.26))}
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0f1114);--card:light-dark(#fff,#181b20);--soft:light-dark(#f0f2f5,#14171b);--ink:light-dark(#15171a,#eceef1);--sub:light-dark(#6b7078,#9aa0a8);--line:light-dark(#e4e6ea,#262a31);--up:#e0403f;--dn:#2f7fe0;--upbg:light-dark(rgba(224,64,63,.16),rgba(224,64,63,.24));--dnbg:light-dark(rgba(47,127,224,.16),rgba(47,127,224,.26))}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;-webkit-text-size-adjust:100%}
-.wrap{max-width:520px;margin:0 auto;padding:12px 12px 40px}
+.wrap{max-width:560px;margin:0 auto;padding:12px 12px 40px}
 header{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 10px}
 h1{font-size:18px;margin:0;font-weight:600}
 .st{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:#999}.dot.ok{background:#1aa36a}.dot.ng{background:var(--up)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto 78px;gap:10px;align-items:center;padding:11px 12px;border-top:1px solid var(--line);transition:background .5s}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 64px auto 70px;gap:8px;align-items:center;padding:11px 12px;border-top:1px solid var(--line);transition:background .5s;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .row:first-child{border-top:0}
-.nm{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.op{background:var(--soft)}
+.nm{font-size:14px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
 .cd{font-size:11px;color:var(--sub)}
-.px{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.sp{width:64px;height:26px;display:block}
+.px{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .pc{font-size:13px;font-weight:600;text-align:center;padding:5px 0;border-radius:7px;font-variant-numeric:tabular-nums;background:var(--line);color:var(--sub)}
 .up .px{color:var(--up)}.dn .px{color:var(--dn)}
 .up .pc{background:var(--up);color:#fff}.dn .pc{background:var(--dn);color:#fff}
-.fu{background:var(--upbg)}.fd{background:var(--dnbg)}
+.fu{background:var(--upbg)!important}.fd{background:var(--dnbg)!important}
+.chw{background:var(--soft);border-top:1px solid var(--line);padding:8px 8px 10px}
+.tf{display:flex;gap:4px;margin-bottom:6px}
+.tf button{flex:1;min-height:36px;padding:0;font-size:13px;border:1px solid transparent;background:transparent;color:var(--sub)}
+.tf button.on{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600}
+.cv{height:260px;position:relative}
+.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sub);pointer-events:none}
 .note{font-size:12px;color:var(--sub);padding:10px 4px}
 .bar{display:flex;gap:8px;margin-top:12px}
 button{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -34,9 +42,10 @@ button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .er button{padding:0;min-height:40px}
 input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .res{max-height:300px;overflow:auto}
-.ri{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-top:1px solid var(--line);font-size:14px}
+.ri{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
 .ri span:last-child{color:var(--sub);font-variant-numeric:tabular-nums}
 label{font-size:12px;color:var(--sub);display:block;margin:10px 2px 4px}
+@media (max-width:360px){.row{grid-template-columns:minmax(0,1fr) 52px auto 64px}.sp{width:52px}.px{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -44,7 +53,7 @@ label{font-size:12px;color:var(--sub);display:block;margin:10px 2px 4px}
 <div class="wrap">
 <header><h1>相場ボード</h1><div class="st"><span class="dot" id="dot"></span><span id="clk">接続中…</span></div></header>
 <div class="card" id="list"></div>
-<div class="note">前日比＝NY引け（16:00 ET、日本時間の朝6時／夏は5時）の値との比較。LINE 通知と同じ基準。データは Hyperliquid。</div>
+<div class="note">前日比＝NY引け（16:00 ET、日本時間の朝6時／夏は5時）の値との比較。LINE 通知と同じ基準。小さな線は NY 引けから今まで（点線が NY 引け）。行をタップするとチャート。データは Hyperliquid。</div>
 <div class="bar"><button id="edit">銘柄を編集</button></div>
 
 <div class="ed" id="ed">
@@ -58,39 +67,89 @@ label{font-size:12px;color:var(--sub);display:block;margin:10px 2px 4px}
 </div>
 </div>
 
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 {
-const API='https://api.hyperliquid.xyz/info', WSU='wss://api.hyperliquid.xyz/ws';
+const API='https://api.hyperliquid.xyz/info', WSU='wss://api.hyperliquid.xyz/ws', JST=9*3600;
 const DEF=[{c:'xyz:XYZ100',n:'ナスダック100 先物'},{c:'xyz:SP500',n:'S&P500 先物'},{c:'xyz:JP225',n:'日経225 先物'},{c:'xyz:JPY',n:'ドル円'}];
-const KEY='board.items.v1';
-let items=load(), px={}, base={}, last={}, ws=null, alive=0, universe=null;
+const TF={'1分':['1m',60,16*60],'5分':['5m',300,4*1440],'15分':['15m',900,12*1440],'1時間':['1h',3600,60*1440],'日足':['1d',86400,400*1440]};
+const KEY='board.items.v1', KTF='board.tf.v1';
+let items=load(), px={}, base={}, last={}, spk={}, ws=null, alive=0, universe=null, open=-1, tf=lsGet(KTF)||'5分', ch=null, bars=null;
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v)&&v.length)return v}catch(e){}return DEF.slice()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function load(){try{const v=JSON.parse(lsGet(KEY));if(Array.isArray(v)&&v.length)return v}catch(e){}return DEF.slice()}
+function save(){lsSet(KEY,JSON.stringify(items))}
 const post=b=>fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
 const dec=p=>p>=10000?0:p>=1000?1:p>=10?2:4;
 const fmt=p=>p.toLocaleString('en-US',{minimumFractionDigits:dec(p),maximumFractionDigits:dec(p)});
+const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
 
 function nyOffsetMin(ms){const s=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',timeZoneName:'shortOffset'}).formatToParts(new Date(ms)).find(x=>x.type==='timeZoneName').value;const m=s.match(/GMT([+-])(\d+)(?::(\d+))?/);return m?(m[1]==='-'?-1:1)*(+m[2]*60+(+m[3]||0)):-300}
 function nyClose(now){for(let d=0;d<8;d++){const t=now-d*864e5;const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));if(p.weekday==='Sat'||p.weekday==='Sun')continue;let c=Date.UTC(+p.year,+p.month-1,+p.day,16,0);c-=nyOffsetMin(c)*60000;if(c<=now)return c}return now-864e5}
-async function getBase(coin){const close=nyClose(Date.now());for(const [iv,back] of [['1m',15],['15m',240],['1h',2880]]){try{const k=await post({type:'candleSnapshot',req:{coin,interval:iv,startTime:close-back*60000,endTime:close}});const ok=k.filter(x=>x.t<close);if(ok.length){base[coin]=+ok[ok.length-1].c;return}}catch(e){}}}
+const candles=(coin,iv,start,end)=>post({type:'candleSnapshot',req:{coin,interval:iv,startTime:start,endTime:end}});
+async function getBase(coin){const close=nyClose(Date.now());for(const [iv,back] of [['1m',15],['15m',240],['1h',2880]]){try{const k=await candles(coin,iv,close-back*60000,close);const ok=k.filter(x=>x.t<close);if(ok.length){base[coin]=+ok[ok.length-1].c;return}}catch(e){}}}
+async function getSpark(coin){try{const close=nyClose(Date.now());const k=await candles(coin,'5m',close,Date.now());spk[coin]=k.map(x=>+x.c)}catch(e){}}
+
+function sparkSvg(coin){
+ const a=(spk[coin]||[]).slice(), b=base[coin], p=px[coin];
+ if(p!=null)a.push(p);
+ if(a.length<2||!b)return '';
+ const mn=Math.min(...a,b),mx=Math.max(...a,b),y=v=>(24-(v-mn)/((mx-mn)||1)*22).toFixed(1),n=a.length-1;
+ const col=a[n]>=b?'var(--up)':'var(--dn)';
+ return `<line x1="0" x2="64" y1="${y(b)}" y2="${y(b)}" style="stroke:var(--sub)" stroke-width="1" stroke-dasharray="2 2" opacity=".6"/><polyline fill="none" style="stroke:${col}" stroke-width="1.6" stroke-linejoin="round" points="${a.map((v,i)=>(i*64/n).toFixed(1)+','+y(v)).join(' ')}"/>`;
+}
 
 function render(){
- $('list').innerHTML=items.map((it,i)=>`<div class="row" id="r${i}"><div><div class="nm">${esc(it.n||it.c)}</div><div class="cd">${esc(it.c)}</div></div><div class="px" id="v${i}">—</div><div class="pc" id="p${i}">—</div></div>`).join('');
+ killChart();
+ if(open>=items.length)open=-1;
+ $('list').innerHTML=items.map((it,i)=>`<div class="row${i===open?' op':''}" id="r${i}" data-i="${i}"><div><div class="nm">${esc(it.n||it.c)}</div><div class="cd">${esc(it.c)}</div></div><svg class="sp" id="s${i}" viewBox="0 0 64 26" preserveAspectRatio="none"></svg><div class="px" id="v${i}">—</div><div class="pc" id="p${i}">—</div></div>`+(i===open?`<div class="chw"><div class="tf" id="tf">${Object.keys(TF).map(t=>`<button data-t="${t}" class="${t===tf?'on':''}">${t}</button>`).join('')}</div><div class="cv" id="cv"><div class="msg" id="cmsg">読み込み中…</div></div></div>`:'')).join('');
  items.forEach((it,i)=>paint(i,false));
+ if(open>=0)makeChart();
 }
 function paint(i,flash){
- const it=items[i], p=px[it.c], b=base[it.c], r=$('r'+i); if(!r||p==null)return;
+ const it=items[i], p=px[it.c], b=base[it.c], r=$('r'+i); if(!r)return;
+ $('s'+i).innerHTML=sparkSvg(it.c);
+ if(p==null)return;
  $('v'+i).textContent=fmt(p);
  let cls='';
  if(b){const pc=(p/b-1)*100;$('p'+i).textContent=(pc>=0?'+':'')+pc.toFixed(2)+'%';cls=pc>0.0049?'up':pc<-0.0049?'dn':''}
- r.className='row'+(cls?' '+cls:'');
+ r.classList.remove('up','dn');if(cls)r.classList.add(cls);
  if(flash&&last[it.c]!=null&&p!==last[it.c]){const f=p>last[it.c]?'fu':'fd';r.classList.add(f);setTimeout(()=>r.classList.remove(f),450)}
  last[it.c]=p;
 }
-function onPx(coin,p){if(!(p>0))return;px[coin]=p;alive=Date.now();items.forEach((it,i)=>{if(it.c===coin)paint(i,true)})}
+function onPx(coin,p){if(!(p>0))return;px[coin]=p;alive=Date.now();items.forEach((it,i)=>{if(it.c===coin)paint(i,true)});if(open>=0&&items[open].c===coin)liveBar(p)}
 
+/* chart */
+function killChart(){if(ch){try{ch.remove()}catch(e){}ch=null}bars=null}
+async function makeChart(){
+ const it=items[open], el=$('cv'), msg=$('cmsg');
+ if(!window.LightweightCharts){msg.textContent='チャートの部品を読み込めませんでした';return}
+ const d=dark(), txt=d?'#9aa0a8':'#6b7078', grid=d?'#22262c':'#e9ebef';
+ const c=LightweightCharts.createChart(el,{autoSize:true,layout:{background:{color:'transparent'},textColor:txt,fontSize:11},grid:{vertLines:{color:grid},horzLines:{color:grid}},rightPriceScale:{borderVisible:false},timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:3},handleScroll:{vertTouchDrag:false},crosshair:{mode:0},localization:{priceFormatter:p=>fmt(p)}});
+ ch=c;
+ const s=c.addCandlestickSeries({upColor:'#e0403f',downColor:'#2f7fe0',wickUpColor:'#e0403f',wickDownColor:'#2f7fe0',borderVisible:false,priceFormat:{type:'custom',formatter:p=>fmt(p),minMove:1e-6}});
+ const [iv,sec,mins]=TF[tf], coin=it.c, myTf=tf;
+ try{
+  const k=await candles(coin,iv,Date.now()-mins*60000,Date.now());
+  if(ch!==c||myTf!==tf)return;
+  bars={s,sec,list:k.map(x=>({time:Math.floor(x.t/1000)+JST,open:+x.o,high:+x.h,low:+x.l,close:+x.c}))};
+  s.setData(bars.list);
+  if(base[coin])s.createPriceLine({price:base[coin],color:txt,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'NY引け'});
+  c.timeScale().fitContent();
+  msg.remove();
+  if(px[coin])liveBar(px[coin]);
+ }catch(e){if(ch===c)msg.textContent='チャートのデータを取れませんでした'}
+}
+function liveBar(p){
+ if(!bars||!bars.list.length)return;
+ const t=Math.floor(Math.floor(Date.now()/1000)/bars.sec)*bars.sec+JST, L=bars.list[bars.list.length-1];
+ if(t>L.time){const n={time:t,open:L.close,high:Math.max(L.close,p),low:Math.min(L.close,p),close:p};bars.list.push(n);bars.s.update(n)}
+ else{L.high=Math.max(L.high,p);L.low=Math.min(L.low,p);L.close=p;bars.s.update(L)}
+}
+
+/* data feed */
 function connect(){
  const old=ws;ws=null;try{old&&old.close()}catch(e){}
  const s=new WebSocket(WSU);ws=s;
@@ -101,8 +160,10 @@ function connect(){
 setInterval(()=>{try{ws&&ws.readyState===1&&ws.send('{"method":"ping"}')}catch(e){}},30000);
 async function poll(){if(Date.now()-alive<5000)return;const dexs=[...new Set(items.map(x=>x.c.includes(':')?x.c.split(':')[0]:''))];for(const dx of dexs){try{const m=await post(dx?{type:'allMids',dex:dx}:{type:'allMids'});items.forEach(it=>{if(m[it.c]!=null)onPx(it.c,+m[it.c])})}catch(e){}}}
 function tick(){const ok=Date.now()-alive<5000;$('dot').className='dot '+(alive?(ok?'ok':'ng'):'');$('clk').textContent=alive?new Date(alive).toTimeString().slice(0,8)+(ok?' 更新':' 止まっています'):'接続中…'}
-async function refreshBase(){await Promise.all([...new Set(items.map(x=>x.c))].map(getBase));items.forEach((it,i)=>paint(i,false))}
+async function refreshBase(){const cs=[...new Set(items.map(x=>x.c))];await Promise.all(cs.map(getBase));await Promise.all(cs.map(getSpark));items.forEach((it,i)=>paint(i,false))}
+async function refreshSpark(){await Promise.all([...new Set(items.map(x=>x.c))].map(getSpark));items.forEach((it,i)=>paint(i,false))}
 
+/* edit */
 function loadUniverse(){return universe||(universe=fetchUniverse())}
 async function fetchUniverse(){const list=[];let dexs=[''];try{const d=await post({type:'perpDexs'});dexs=dexs.concat(d.filter(Boolean).map(x=>x.name))}catch(e){}
  await Promise.all(dexs.map(async dx=>{try{const [m,ctx]=await post(dx?{type:'metaAndAssetCtxs',dex:dx}:{type:'metaAndAssetCtxs'});m.universe.forEach((u,i)=>{if(!u.isDelisted)list.push({c:u.name,p:+(ctx[i]&&(ctx[i].midPx||ctx[i].markPx))||0,v:+(ctx[i]&&ctx[i].dayNtlVlm)||0})})}catch(e){}}));
@@ -111,8 +172,14 @@ function erender(){$('elist').innerHTML=items.map((it,i)=>`<div class="er"><div>
 let sq=0;
 async function search(){const my=++sq;const u=await loadUniverse();if(my!==sq)return;const q=$('q').value.trim().toUpperCase();const hit=(q?u.filter(x=>x.c.toUpperCase().includes(q)):u).slice(0,40);
  $('res').innerHTML=hit.length?hit.map(x=>`<div class="ri" data-c="${esc(x.c)}"><span>${esc(x.c)}</span><span>${x.p?esc(fmt(x.p)):''}</span></div>`).join(''):'<div class="ri"><span>見つかりません</span></div>'}
-function changed(){save();render();erender();connect();refreshBase()}
+function changed(){open=-1;save();render();erender();connect();refreshBase()}
 
+$('list').addEventListener('click',e=>{
+ const b=e.target.closest('#tf button');
+ if(b){tf=b.dataset.t;lsSet(KTF,tf);render();return}
+ const r=e.target.closest('.row');
+ if(r){const i=+r.dataset.i;open=open===i?-1:i;render();if(open>=0)r.scrollIntoView({block:'nearest',behavior:'smooth'})}
+});
 $('edit').onclick=()=>{$('ed').classList.toggle('on');erender();search()};
 $('done').onclick=()=>$('ed').classList.remove('on');
 $('reset').onclick=()=>{items=DEF.slice();changed()};
@@ -121,8 +188,8 @@ $('elist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+
 $('res').onclick=e=>{const r=e.target.closest('.ri[data-c]');if(!r)return;const c=r.dataset.c;if(items.some(x=>x.c===c))return;items.push({c,n:$('lb').value.trim()});$('lb').value='';$('q').value='';changed();search()};
 
 render();connect();refreshBase();poll();
-setInterval(poll,2000);setInterval(tick,500);setInterval(refreshBase,10*60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(Date.now()-alive>5000)connect();refreshBase()}});
+setInterval(poll,2000);setInterval(tick,500);setInterval(refreshBase,10*60000);setInterval(refreshSpark,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(Date.now()-alive>5000)connect();refreshBase();if(open>=0)render()}});
 }
 </script>
 </body>
