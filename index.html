@@ -32,14 +32,38 @@ h1{font-size:18px;margin:0;font-weight:600}
 .tf{display:flex;gap:4px;margin-bottom:6px}
 .tf button{flex:1;min-height:36px;padding:0;font-size:13px;border:1px solid transparent;background:transparent;color:var(--sub)}
 .tf button.on{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600}
-.cv{height:260px;position:relative}
+.cv{height:250px;position:relative}
+.pt{display:flex;gap:4px;margin:0 0 6px}
+.pt button{flex:1;min-height:36px;padding:0;font-size:13px;border:1px solid transparent;background:transparent;color:var(--sub)}
+.pt button.on{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.car::-webkit-scrollbar{display:none}
+.pn{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;min-height:300px}
+.dots{display:flex;justify-content:center;gap:6px;padding-top:8px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line);display:block}.dots i.on{background:var(--sub)}
+.fw{padding:4px 4px 0}.fw .t{font-size:12px;color:var(--sub);margin-bottom:6px}
+.fr{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:center;margin-top:12px;font-size:13px;font-weight:600}
+.fb{height:14px;border-radius:7px;overflow:hidden;display:flex;background:var(--line)}
+.fb .b{background:var(--up)}.fb .s{background:var(--dn)}
+.fn{display:flex;justify-content:space-between;gap:6px;font-size:12px;padding:3px 0 0 48px;font-variant-numeric:tabular-nums}
+.fn .b{color:var(--up)}.fn .s{color:var(--dn)}
+.fx{font-size:11px;color:var(--sub);margin-top:14px;line-height:1.6}
+.ot{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.ot th{font-size:12px;font-weight:600;color:var(--sub);text-align:right;padding:6px 6px;border-bottom:1px solid var(--line)}
+.ot th small{display:block;font-weight:400;font-size:11px}
+.ot td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ot th:first-child,.ot td:first-child{text-align:left;color:var(--sub);font-size:13px}
+.ot .h{color:var(--up)}.ot .l{color:var(--dn)}
 .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sub);pointer-events:none}
 .note{font-size:12px;color:var(--sub);padding:10px 4px}
 .bar{display:flex;gap:8px;margin-top:12px}
 button{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ed{display:none;margin-top:12px}.ed.on{display:block}
-.er{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 44px;gap:6px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
+.er{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center;padding:6px 10px 6px 4px;border-top:1px solid var(--line);background:var(--card)}
+.hd{touch-action:none;cursor:grab;font-size:22px;color:var(--sub);display:flex;align-items:center;justify-content:center;min-height:44px;user-select:none;-webkit-user-select:none}
+.er.drag{position:relative;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.18);border-radius:8px}
+.edh{font-size:12px;color:var(--sub);padding:2px 4px 8px}
 .er:first-child,.gh+.er{border-top:0}
 .er button{padding:0;min-height:40px}
 input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -59,6 +83,7 @@ label{font-size:12px;color:var(--sub);display:block;margin:10px 2px 4px}
 <div class="bar"><button id="edit">銘柄を編集</button></div>
 
 <div class="ed" id="ed">
+<div class="edh">左の ≡ を押さえたまま上下に動かすと並べ替えられます（同じ見出しの中だけ）</div>
 <div class="card" id="elist"></div>
 <label for="q">銘柄を追加（例：NVDA、GOLD、BTC）</label>
 <input id="q" placeholder="名前やコードで探す" autocomplete="off">
@@ -84,6 +109,7 @@ const order=()=>items.map((x,i)=>i).sort((a,b)=>grp(items[a].c)-grp(items[b].c)|
 const withHeads=(f)=>{let g=-1;return order().map(i=>{const h=grp(items[i].c);const head=h!==g?`<div class="gh">${GN[h]}</div>`:'';g=h;return head+f(items[i],i)}).join('')};
 const TF={'1分':['1m',60,16*60],'5分':['5m',300,4*1440],'15分':['15m',900,12*1440],'1時間':['1h',3600,60*1440],'日足':['1d',86400,400*1440]};
 const KEY='board.items.v1', KTF='board.tf.v1';
+let pIdx=+(lsGet('board.panel.v1')||0), flow={coin:null,start:0,list:[],tids:new Set()}, liveT=null, ohlc=null;
 let items=load(), px={}, base={}, last={}, spk={}, spkT={}, spkC={}, ws=null, alive=0, live=new Set(), vis=new Set(), io=null, universe=null, open=-1, tf=lsGet(KTF)||'5分', ch=null, bars=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -98,6 +124,9 @@ const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
 
 function nyOffsetMin(ms){const s=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',timeZoneName:'shortOffset'}).formatToParts(new Date(ms)).find(x=>x.type==='timeZoneName').value;const m=s.match(/GMT([+-])(\d+)(?::(\d+))?/);return m?(m[1]==='-'?-1:1)*(+m[2]*60+(+m[3]||0)):-300}
 function nyClose(now){for(let d=0;d<8;d++){const t=now-d*864e5;const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));if(p.weekday==='Sat'||p.weekday==='Sun')continue;let c=Date.UTC(+p.year,+p.month-1,+p.day,16,0);c-=nyOffsetMin(c)*60000;if(c<=now)return c}return now-864e5}
+function nyParts(t){return Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]))}
+function nyAt(p,h,m){let x=Date.UTC(+p.year,+p.month-1,+p.day,h,m);x-=nyOffsetMin(x)*60000;return x}
+function nySess(now){const out=[];for(let d=0;d<12&&out.length<2;d++){const p=nyParts(now-d*864e5);if(p.weekday==='Sat'||p.weekday==='Sun')continue;const o=nyAt(p,9,30),c=nyAt(p,16,0);if(o<=now&&!out.some(x=>x.o===o))out.push({o,c})}return out}
 const candles=(coin,iv,start,end)=>post({type:'candleSnapshot',req:{coin,interval:iv,startTime:start,endTime:end}});
 async function getBase(coin){const close=nyClose(Date.now());for(const [iv,back] of [['1m',15],['15m',240],['1h',2880]]){try{const k=await candles(coin,iv,close-back*60000,close);const ok=k.filter(x=>x.t<close);if(ok.length){base[coin]=+ok[ok.length-1].c;return}}catch(e){}}}
 async function getSpark(coin){try{const now=Date.now(),close=nyClose(now);if(spkC[coin]!==close||!spkT[coin]){const k=await candles(coin,'5m',close-300000,now);const pre=k.filter(x=>x.t<close);if(pre.length)base[coin]=+pre[pre.length-1].c;const aft=k.filter(x=>x.t>=close);spk[coin]=aft.map(x=>+x.c);spkT[coin]=aft.length?aft[aft.length-1].t:close;spkC[coin]=close;if(!pre.length&&!base[coin])await getBase(coin)}else{const k=await candles(coin,'5m',spkT[coin],now);const a=spk[coin]||(spk[coin]=[]);k.forEach(x=>{if(x.t===spkT[coin]&&a.length)a[a.length-1]=+x.c;else if(x.t>spkT[coin]){a.push(+x.c);spkT[coin]=x.t}})}}catch(e){}}
@@ -111,14 +140,14 @@ function sparkSvg(coin){
  return `<line x1="0" x2="64" y1="${y(b)}" y2="${y(b)}" style="stroke:var(--sub)" stroke-width="1" stroke-dasharray="2 2" opacity=".6"/><polyline fill="none" style="stroke:${col}" stroke-width="1.6" stroke-linejoin="round" points="${a.map((v,i)=>(i*64/n).toFixed(1)+','+y(v)).join(' ')}"/>`;
 }
 
-function observe(){if(!('IntersectionObserver' in window)){vis=new Set(items.map(x=>x.c));return}if(!io)io=new IntersectionObserver(es=>{es.forEach(e=>{const it=items[+e.target.dataset.i];if(!it)return;if(e.isIntersecting)vis.add(it.c);else vis.delete(it.c)});sync()},{rootMargin:'120px 0px'});io.disconnect();vis=new Set();document.querySelectorAll('#list .row').forEach(r=>io.observe(r))}
+function observe(){if(!('IntersectionObserver' in window)){vis=new Set(items.map(x=>x.c));return}if(!io)io=new IntersectionObserver(es=>{es.forEach(e=>{const it=items[+e.target.dataset.i];if(!it)return;if(e.isIntersecting)vis.add(it.c);else vis.delete(it.c)});sync()},{rootMargin:'120px 0px'});io.disconnect();document.querySelectorAll('#list .row').forEach(r=>io.observe(r))}
 function render(){
  killChart();
  if(open>=items.length)open=-1;
- $('list').innerHTML=withHeads((it,i)=>`<div class="row${i===open?' op':''}" id="r${i}" data-i="${i}"><div><div class="nm">${esc(label(it))}</div><div class="cd">${esc(it.c)}</div></div><svg class="sp" id="s${i}" viewBox="0 0 64 26" preserveAspectRatio="none"></svg><div class="px" id="v${i}">—</div><div class="pc" id="p${i}">—</div></div>`+(i===open?`<div class="chw"><div class="tf" id="tf">${Object.keys(TF).map(t=>`<button data-t="${t}" class="${t===tf?'on':''}">${t}</button>`).join('')}</div><div class="cv" id="cv"><div class="msg" id="cmsg">読み込み中…</div></div></div>`:''));
+ $('list').innerHTML=withHeads((it,i)=>`<div class="row${i===open?' op':''}" id="r${i}" data-i="${i}"><div><div class="nm">${esc(label(it))}</div><div class="cd">${esc(it.c)}</div></div><svg class="sp" id="s${i}" viewBox="0 0 64 26" preserveAspectRatio="none"></svg><div class="px" id="v${i}">—</div><div class="pc" id="p${i}">—</div></div>`+(i===open?`<div class="chw"><div class="pt" id="pt">${['チャート','売り買い','四本値'].map((t,k)=>`<button data-p="${k}" class="${k===pIdx?'on':''}">${t}</button>`).join('')}</div><div class="car" id="car"><div class="pn"><div class="tf" id="tf">${Object.keys(TF).map(t=>`<button data-t="${t}" class="${t===tf?'on':''}">${t}</button>`).join('')}</div><div class="cv" id="cv"><div class="msg" id="cmsg">読み込み中…</div></div></div><div class="pn"><div class="fw" id="flow"></div></div><div class="pn"><div id="ohlc" class="fw"><div class="t">読み込み中…</div></div></div></div><div class="dots" id="dots">${[0,1,2].map(k=>`<i class="${k===pIdx?'on':''}"></i>`).join('')}</div></div>`:''));
  items.forEach((it,i)=>paint(i,false));
  observe();
- if(open>=0)makeChart();
+ if(open>=0){makeChart();setupCar();const c=items[open].c;if(flow.coin!==c)flow={coin:c,start:Date.now(),list:[],tids:new Set()};sync();drawFlow();if(!ohlc||ohlc.coin!==c||Date.now()-ohlc.at>180000)loadOHLC(c);else drawOHLC()}else sync();
 }
 function paint(i,flash){
  const it=items[i], p=px[it.c], b=base[it.c], r=$('r'+i); if(!r)return;
@@ -131,7 +160,26 @@ function paint(i,flash){
  if(flash&&last[it.c]!=null&&p!==last[it.c]){const f=p>last[it.c]?'fu':'fd';r.classList.add(f);setTimeout(()=>r.classList.remove(f),450)}
  last[it.c]=p;
 }
-function onPx(coin,p){if(!(p>0))return;px[coin]=p;items.forEach((it,i)=>{if(it.c===coin)paint(i,true)});if(open>=0&&items[open].c===coin)liveBar(p)}
+function onPx(coin,p){if(!(p>0))return;px[coin]=p;items.forEach((it,i)=>{if(it.c===coin)paint(i,true)});if(open>=0&&items[open].c===coin){liveBar(p);liveOHLC(p)}}
+
+/* panels */
+function setupCar(){const car=$('car');if(!car)return;requestAnimationFrame(()=>{car.scrollLeft=pIdx*car.clientWidth});car.addEventListener('scroll',()=>{const k=Math.round(car.scrollLeft/Math.max(1,car.clientWidth));if(k!==pIdx){pIdx=k;lsSet('board.panel.v1',String(k))}document.querySelectorAll('#pt button').forEach((b,j)=>b.classList.toggle('on',j===k));document.querySelectorAll('#dots i').forEach((d,j)=>d.classList.toggle('on',j===k))},{passive:true})}
+const usd=v=>v>=1e8?(v/1e8).toFixed(1)+'億ドル':v>=1e4?Math.round(v/1e4).toLocaleString()+'万ドル':Math.round(v).toLocaleString()+'ドル';
+const hm=t=>new Date(t).toTimeString().slice(0,5);
+function drawFlow(){const el=$('flow');if(!el||open<0)return;const now=Date.now();flow.list=flow.list.filter(x=>x.t>=now-15*60000);
+ const rows=[1,5,15].map(w=>{let b=0,s=0;flow.list.forEach(x=>{if(x.t>=now-w*60000){if(x.b)b+=x.v;else s+=x.v}});const tot=b+s,bp=tot?Math.round(b/tot*100):0,part=now-flow.start<w*60000;
+  return `<div class="fr"><span>${w}分</span>${tot?`<div class="fb"><div class="b" style="width:${bp}%"></div><div class="s" style="width:${100-bp}%"></div></div>`:'<span style="font-size:12px;font-weight:400;color:var(--sub)">この間の取引なし</span>'}</div>`+(tot?`<div class="fn"><span class="b">買 ${bp}%（${usd(b)}）</span><span class="s">売 ${100-bp}%（${usd(s)}）</span></div>`:'')+(part&&tot?`<div class="fn" style="color:var(--sub)">途中経過</div>`:'')});
+ el.innerHTML=`<div class="t">成立した金額で見た、買い手から仕掛けた取引と売り手から仕掛けた取引の割合</div>${rows.join('')}<div class="fx">${hm(flow.start)} から数えています（チャートを開いている間だけ）。Hyperliquid の中の取引です。</div>`}
+async function loadOHLC(coin){try{const now=Date.now(),ss=nySess(now);if(ss.length<2)return;const [cur,prev]=ss;const k=await candles(coin,'15m',prev.o,Math.min(now,cur.c));if(open<0||items[open].c!==coin)return;
+ const agg=S=>{const a=k.filter(x=>x.t>=S.o&&x.t<S.c);if(!a.length)return null;return{o:+a[0].o,h:Math.max(...a.map(x=>+x.h)),l:Math.min(...a.map(x=>+x.l)),c:+a[a.length-1].c}};
+ ohlc={coin,at:now,cs:cur,ps:prev,cur:agg(cur),prev:agg(prev)};drawOHLC()}catch(e){const el=$('ohlc');if(el)el.innerHTML='<div class="t">四本値を取れませんでした</div>'}}
+function liveOHLC(p){if(!ohlc||open<0||items[open].c!==ohlc.coin)return;const now=Date.now();if(now<ohlc.cs.o||now>=ohlc.cs.c)return;const c=ohlc.cur||(ohlc.cur={o:p,h:p,l:p,c:p});c.h=Math.max(c.h,p);c.l=Math.min(c.l,p);c.c=p}
+function drawOHLC(){const el=$('ohlc');if(!el||!ohlc)return;const now=Date.now(),liveNow=now>=ohlc.cs.o&&now<ohlc.cs.c,C=ohlc.cur,P=ohlc.prev;
+ const day=S=>{const d=new Date(S.o);return (d.getMonth()+1)+'/'+d.getDate()+' '+hm(S.o)+'〜'+hm(S.c)};const f=v=>v==null?'—':fmt(v);
+ const rg=(v,ref)=>v.toLocaleString('en-US',{minimumFractionDigits:dec(ref),maximumFractionDigits:dec(ref)});
+ const tr=(n,a,b,cl='')=>`<tr><td>${n}</td><td class="${cl}">${a}</td><td class="${cl}">${b}</td></tr>`;
+ el.innerHTML=`<table class="ot"><thead><tr><th></th><th>当日<small>${day(ohlc.cs)}</small></th><th>前日<small>${day(ohlc.ps)}</small></th></tr></thead><tbody>${tr('始値',f(C&&C.o),f(P&&P.o))}${tr('高値',f(C&&C.h),f(P&&P.h),'h')}${tr('安値',f(C&&C.l),f(P&&P.l),'l')}${tr(liveNow?'終値／今':'終値',f(C&&C.c),f(P&&P.c))}${tr('値幅',C?rg(C.h-C.l,C.c):'—',P?rg(P.h-P.l,P.c):'—')}</tbody></table><div class="fx">区切りは米国の取引時間（日本時間 23:30〜6:00、夏は 22:30〜5:00）。${liveNow?'当日はまだ取引中なので、高値・安値・今は秒単位で動きます。':'当日の回はもう終わっています。'}米国の祝日・短縮日は考えていません。Hyperliquid の値です。</div>`}
+setInterval(()=>{if(open>=0&&!document.hidden){drawFlow();drawOHLC()}},1000);
 
 /* chart */
 function killChart(){if(ch){try{ch.remove()}catch(e){}ch=null}bars=null}
@@ -162,14 +210,14 @@ function liveBar(p){
 }
 
 /* data feed */
-function wanted(){const w=new Set(vis.size?vis:order().slice(0,8).map(i=>items[i].c));if(open>=0&&items[open])w.add(items[open].c);return w}
-function sync(){if(!ws||ws.readyState!==1)return;const w=wanted();w.forEach(c=>{if(!live.has(c)){ws.send(JSON.stringify({method:'subscribe',subscription:{type:'activeAssetCtx',coin:c}}));live.add(c)}});[...live].forEach(c=>{if(!w.has(c)){ws.send(JSON.stringify({method:'unsubscribe',subscription:{type:'activeAssetCtx',coin:c}}));live.delete(c)}})}
-function stopWs(){const old=ws;ws=null;live=new Set();try{old&&old.close()}catch(e){}}
+function wanted(){const have=new Set(items.map(x=>x.c));const v=[...vis].filter(c=>have.has(c));const w=new Set(v.length?v:order().slice(0,8).map(i=>items[i].c));if(open>=0&&items[open])w.add(items[open].c);return w}
+function sync(){if(!ws||ws.readyState!==1)return;const tc=open>=0&&items[open]?items[open].c:null;if(liveT!==tc){if(liveT)ws.send(JSON.stringify({method:'unsubscribe',subscription:{type:'trades',coin:liveT}}));if(tc)ws.send(JSON.stringify({method:'subscribe',subscription:{type:'trades',coin:tc}}));liveT=tc}const w=wanted();w.forEach(c=>{if(!live.has(c)){ws.send(JSON.stringify({method:'subscribe',subscription:{type:'activeAssetCtx',coin:c}}));live.add(c)}});[...live].forEach(c=>{if(!w.has(c)){ws.send(JSON.stringify({method:'unsubscribe',subscription:{type:'activeAssetCtx',coin:c}}));live.delete(c)}})}
+function stopWs(){const old=ws;ws=null;live=new Set();liveT=null;try{old&&old.close()}catch(e){}}
 function connect(){
  stopWs();if(document.hidden)return;
  const s=new WebSocket(WSU);ws=s;
- s.onopen=()=>{live=new Set();sync()};
- s.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(d.channel==='activeAssetCtx'&&d.data&&d.data.ctx){const c=d.data.ctx;alive=Date.now();onPx(d.data.coin,+(c.midPx||c.markPx))}};
+ s.onopen=()=>{live=new Set();liveT=null;sync()};
+ s.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(d.channel==='trades'&&Array.isArray(d.data)){d.data.forEach(tr=>{if(tr.coin===flow.coin&&!flow.tids.has(tr.tid)){flow.tids.add(tr.tid);flow.list.push({t:tr.time,b:tr.side==='B',v:+tr.px*+tr.sz,tid:tr.tid});if(tr.time<flow.start)flow.start=tr.time}});if(flow.tids.size>5000)flow.tids=new Set(flow.list.map(x=>x.tid));return}if(d.channel==='activeAssetCtx'&&d.data&&d.data.ctx){const c=d.data.ctx;alive=Date.now();onPx(d.data.coin,+(c.midPx||c.markPx))}};
  s.onclose=()=>{if(ws===s)setTimeout(()=>{if(ws===s)connect()},3000)};
 }
 setInterval(()=>{try{ws&&ws.readyState===1&&ws.send('{"method":"ping"}')}catch(e){}},30000);
@@ -184,15 +232,18 @@ function loadUniverse(){return universe||(universe=fetchUniverse())}
 async function fetchUniverse(){const list=[];let dexs=[''];try{const d=await post({type:'perpDexs'});dexs=dexs.concat(d.filter(Boolean).map(x=>x.name))}catch(e){}
  await Promise.all(dexs.map(async dx=>{try{const [m,ctx]=await post(dx?{type:'metaAndAssetCtxs',dex:dx}:{type:'metaAndAssetCtxs'});m.universe.forEach((u,i)=>{if(!u.isDelisted)list.push({c:u.name,p:+(ctx[i]&&(ctx[i].midPx||ctx[i].markPx))||0,v:+(ctx[i]&&ctx[i].dayNtlVlm)||0})})}catch(e){}}));
  list.sort((a,b)=>b.v-a.v);if(!list.length)universe=null;return list}
-function erender(){$('elist').innerHTML=withHeads((it,i)=>`<div class="er"><div><div class="nm">${esc(label(it))}</div><div class="cd">${esc(it.c)}</div></div><button data-a="u" data-i="${i}" aria-label="上へ">↑</button><button data-a="d" data-i="${i}" aria-label="下へ">↓</button><button data-a="x" data-i="${i}" aria-label="削除">✕</button></div>`)}
+function erender(){$('elist').innerHTML=withHeads((it,i)=>`<div class="er" data-i="${i}" data-g="${grp(it.c)}"><div class="hd" aria-label="押さえて上下に動かす">≡</div><div><div class="nm">${esc(label(it))}</div><div class="cd">${esc(it.c)}</div></div><button data-a="x" data-i="${i}" aria-label="削除">✕</button></div>`)}
 let sq=0;
 async function search(){const my=++sq;const u=await loadUniverse();if(my!==sq)return;const q=$('q').value.trim().toUpperCase();const hit=(q?u.filter(x=>x.c.toUpperCase().includes(q)):u).slice(0,40);
  $('res').innerHTML=hit.length?hit.map(x=>`<div class="ri" data-c="${esc(x.c)}"><span>${esc(x.c)}</span><span>${x.p?esc(fmt(x.p)):''}</span></div>`).join(''):'<div class="ri"><span>見つかりません</span></div>'}
 function changed(){open=-1;save();render();erender();connect();refreshBase()}
 
 $('list').addEventListener('click',e=>{
+ const pb=e.target.closest('#pt button');
+ if(pb){const car=$('car');if(car)car.scrollTo({left:car.clientWidth*+pb.dataset.p,behavior:'smooth'});return}
  const b=e.target.closest('#tf button');
  if(b){tf=b.dataset.t;lsSet(KTF,tf);render();return}
+ if(e.target.closest('.chw'))return;
  const r=e.target.closest('.row');
  if(r){const i=+r.dataset.i;open=open===i?-1:i;render();const n=$('r'+i);if(open>=0&&n&&n.scrollIntoView)n.scrollIntoView({block:'nearest',behavior:'smooth'})}
 });
@@ -200,7 +251,12 @@ $('edit').onclick=()=>{$('ed').classList.toggle('on');erender();search()};
 $('done').onclick=()=>$('ed').classList.remove('on');
 $('reset').onclick=()=>{items=DEF.slice();changed()};
 $('q').oninput=()=>search();
-$('elist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;if(a==='x')items.splice(i,1);if(a==='u'||a==='d'){const o=order().filter(k=>grp(items[k].c)===grp(items[i].c));const p=o.indexOf(i),q=a==='u'?p-1:p+1;if(q>=0&&q<o.length){const j=o[q];[items[i],items[j]]=[items[j],items[i]]}}changed()};
+$('elist').onclick=e=>{const b=e.target.closest('button[data-a="x"]');if(!b)return;items.splice(+b.dataset.i,1);changed()};
+{let dr=null;
+$('elist').addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h)return;e.preventDefault();const el=h.closest('.er');dr={el,g:el.dataset.g,y0:e.clientY,id:e.pointerId};el.classList.add('drag');try{h.setPointerCapture(e.pointerId)}catch(x){}});
+$('elist').addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;e.preventDefault();const el=dr.el;el.style.transform='translateY('+(e.clientY-dr.y0)+'px)';const sib=[...$('elist').querySelectorAll('.er')].filter(x=>x!==el&&x.dataset.g===dr.g);for(const x of sib){const r=x.getBoundingClientRect(),mid=r.top+r.height/2,me=el.getBoundingClientRect(),c=me.top+me.height/2;const before=x.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING;if(before&&c<mid){const t0=el.getBoundingClientRect().top;x.parentNode.insertBefore(el,x);dr.y0+=el.getBoundingClientRect().top-t0;el.style.transform='translateY('+(e.clientY-dr.y0)+'px)';break}if(!before&&c>mid){const t0=el.getBoundingClientRect().top;x.parentNode.insertBefore(el,x.nextSibling);dr.y0+=el.getBoundingClientRect().top-t0;el.style.transform='translateY('+(e.clientY-dr.y0)+'px)';break}}});
+const end=e=>{if(!dr||e.pointerId!==dr.id)return;const el=dr.el;el.classList.remove('drag');el.style.transform='';dr=null;const idx=[...$('elist').querySelectorAll('.er')].map(x=>+x.dataset.i);const nx=idx.map(i=>items[i]);if(nx.some((x,k)=>x!==items[order()[k]])){items=nx;changed()}};
+$('elist').addEventListener('pointerup',end);$('elist').addEventListener('pointercancel',end)}
 $('res').onclick=e=>{const r=e.target.closest('.ri[data-c]');if(!r)return;const c=r.dataset.c;if(items.some(x=>x.c===c))return;items.push({c,n:$('lb').value.trim()});$('lb').value='';$('q').value='';changed();search()};
 
 render();connect();refreshBase();poll();
