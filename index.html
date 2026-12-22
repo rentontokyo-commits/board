@@ -79,7 +79,7 @@ label{font-size:12px;color:var(--sub);display:block;margin:10px 2px 4px}
 <div class="wrap">
 <header><h1>相場ボード</h1><div class="st"><span class="dot" id="dot"></span><span id="clk">接続中…</span></div></header>
 <div class="card" id="list"></div>
-<div class="note">前日比＝NY引け（16:00 ET、日本時間の朝6時／夏は5時）の値との比較。LINE 通知と同じ基準。小さな線は NY 引けから今まで（点線が NY 引け）。行をタップするとチャート。データは Hyperliquid。</div>
+<div class="note">前日比＝NY引け（16:00 ET、日本時間の朝6時／夏は5時）の値との比較。LINE 通知と同じ基準。日経225先物だけは前営業日の15:30（日本時間）との比較。小さな線は基準の時刻から今まで（点線が基準の値）。行をタップするとチャート。データは Hyperliquid。</div>
 <div class="bar"><button id="edit">銘柄を編集</button></div>
 
 <div class="ed" id="ed">
@@ -124,12 +124,16 @@ const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
 
 function nyOffsetMin(ms){const s=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',timeZoneName:'shortOffset'}).formatToParts(new Date(ms)).find(x=>x.type==='timeZoneName').value;const m=s.match(/GMT([+-])(\d+)(?::(\d+))?/);return m?(m[1]==='-'?-1:1)*(+m[2]*60+(+m[3]||0)):-300}
 function nyClose(now){for(let d=0;d<8;d++){const t=now-d*864e5;const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));if(p.weekday==='Sat'||p.weekday==='Sun')continue;let c=Date.UTC(+p.year,+p.month-1,+p.day,16,0);c-=nyOffsetMin(c)*60000;if(c<=now)return c}return now-864e5}
+function jpClose(now){for(let d=0;d<8;d++){const j=new Date(now+9*3600e3-d*864e5);const w=j.getUTCDay();if(w===0||w===6)continue;const t=Date.UTC(j.getUTCFullYear(),j.getUTCMonth(),j.getUTCDate(),15,30)-9*3600e3;if(t<=now)return t}return now-864e5}
+const isJP=c=>/:JP225$/.test(c);
+const baseAt=(coin,now)=>isJP(coin)?jpClose(now):nyClose(now);
+const baseName=c=>isJP(c)?'15:30':'NY引け';
 function nyParts(t){return Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]))}
 function nyAt(p,h,m){let x=Date.UTC(+p.year,+p.month-1,+p.day,h,m);x-=nyOffsetMin(x)*60000;return x}
 function nySess(now){const out=[];for(let d=0;d<12&&out.length<2;d++){const p=nyParts(now-d*864e5);if(p.weekday==='Sat'||p.weekday==='Sun')continue;const o=nyAt(p,9,30),c=nyAt(p,16,0);if(o<=now&&!out.some(x=>x.o===o))out.push({o,c})}return out}
 const candles=(coin,iv,start,end)=>post({type:'candleSnapshot',req:{coin,interval:iv,startTime:start,endTime:end}});
-async function getBase(coin){const close=nyClose(Date.now());for(const [iv,back] of [['1m',15],['15m',240],['1h',2880]]){try{const k=await candles(coin,iv,close-back*60000,close);const ok=k.filter(x=>x.t<close);if(ok.length){base[coin]=+ok[ok.length-1].c;return}}catch(e){}}}
-async function getSpark(coin){try{const now=Date.now(),close=nyClose(now);if(spkC[coin]!==close||!spkT[coin]){const k=await candles(coin,'5m',close-300000,now);const pre=k.filter(x=>x.t<close);if(pre.length)base[coin]=+pre[pre.length-1].c;const aft=k.filter(x=>x.t>=close);spk[coin]=aft.map(x=>+x.c);spkT[coin]=aft.length?aft[aft.length-1].t:close;spkC[coin]=close;if(!pre.length&&!base[coin])await getBase(coin)}else{const k=await candles(coin,'5m',spkT[coin],now);const a=spk[coin]||(spk[coin]=[]);k.forEach(x=>{if(x.t===spkT[coin]&&a.length)a[a.length-1]=+x.c;else if(x.t>spkT[coin]){a.push(+x.c);spkT[coin]=x.t}})}}catch(e){}}
+async function getBase(coin){const close=baseAt(coin,Date.now());for(const [iv,back] of [['1m',15],['15m',240],['1h',2880]]){try{const k=await candles(coin,iv,close-back*60000,close);const ok=k.filter(x=>x.t<close);if(ok.length){base[coin]=+ok[ok.length-1].c;return}}catch(e){}}}
+async function getSpark(coin){try{const now=Date.now(),close=baseAt(coin,now);if(spkC[coin]!==close||!spkT[coin]){const k=await candles(coin,'5m',close-300000,now);const pre=k.filter(x=>x.t<close);if(pre.length)base[coin]=+pre[pre.length-1].c;const aft=k.filter(x=>x.t>=close);spk[coin]=aft.map(x=>+x.c);spkT[coin]=aft.length?aft[aft.length-1].t:close;spkC[coin]=close;if(!pre.length&&!base[coin])await getBase(coin)}else{const k=await candles(coin,'5m',spkT[coin],now);const a=spk[coin]||(spk[coin]=[]);k.forEach(x=>{if(x.t===spkT[coin]&&a.length)a[a.length-1]=+x.c;else if(x.t>spkT[coin]){a.push(+x.c);spkT[coin]=x.t}})}}catch(e){}}
 
 function sparkSvg(coin){
  const a=(spk[coin]||[]).slice(), b=base[coin], p=px[coin];
@@ -196,7 +200,7 @@ async function makeChart(){
   if(ch!==c||myTf!==tf)return;
   bars={s,sec,list:k.map(x=>({time:Math.floor(x.t/1000)+JST,open:+x.o,high:+x.h,low:+x.l,close:+x.c}))};
   s.setData(bars.list);
-  if(base[coin])s.createPriceLine({price:base[coin],color:txt,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'NY引け'});
+  if(base[coin])s.createPriceLine({price:base[coin],color:txt,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:baseName(coin)});
   c.timeScale().fitContent();
   msg.remove();
   if(px[coin])liveBar(px[coin]);
