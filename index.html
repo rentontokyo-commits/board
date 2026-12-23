@@ -33,6 +33,7 @@ h1{font-size:18px;margin:0;font-weight:600}
 .tf button{flex:1;min-height:36px;padding:0;font-size:13px;border:1px solid transparent;background:transparent;color:var(--sub)}
 .tf button.on{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600}
 .cv{height:250px;position:relative}
+.lg{position:absolute;left:6px;top:4px;z-index:3;font-size:11px;color:var(--sub);background:var(--soft);padding:1px 6px;border-radius:4px;pointer-events:none;font-variant-numeric:tabular-nums}
 .pt{display:flex;gap:4px;margin:0 0 6px}
 .pt button{flex:1;min-height:36px;padding:0;font-size:13px;border:1px solid transparent;background:transparent;color:var(--sub)}
 .pt button.on{background:var(--card);color:var(--ink);border-color:var(--line);font-weight:600}
@@ -200,7 +201,7 @@ async function makeChart(){
   if(ch!==c||myTf!==tf)return;
   bars={s,sec,list:k.map(x=>({time:Math.floor(x.t/1000)+JST,open:+x.o,high:+x.h,low:+x.l,close:+x.c}))};
   s.setData(bars.list);
-  if(base[coin])s.createPriceLine({price:base[coin],color:txt,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:baseName(coin)});
+  if(base[coin]){s.createPriceLine({price:base[coin],color:txt,lineWidth:1,lineStyle:2,axisLabelVisible:false,title:''});const lg=document.createElement('div');lg.className='lg';lg.textContent='点線＝'+baseName(coin)+' '+fmt(base[coin]);el.appendChild(lg)}
   c.timeScale().fitContent();
   msg.remove();
   if(px[coin])liveBar(px[coin]);
