@@ -194,15 +194,17 @@ async function makeChart(){
  const d=dark(), txt=d?'#9aa0a8':'#6b7078', grid=d?'#22262c':'#e9ebef';
  const c=LightweightCharts.createChart(el,{autoSize:true,layout:{background:{color:'transparent'},textColor:txt,fontSize:11},grid:{vertLines:{color:grid},horzLines:{color:grid}},rightPriceScale:{borderVisible:false},timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:3},handleScroll:{vertTouchDrag:false},crosshair:{mode:0},localization:{priceFormatter:p=>fmt(p)}});
  ch=c;
- const s=c.addCandlestickSeries({upColor:'#e0403f',downColor:'#2f7fe0',wickUpColor:'#e0403f',wickDownColor:'#2f7fe0',borderVisible:false,priceFormat:{type:'custom',formatter:p=>fmt(p),minMove:1e-6}});
  const [iv,sec,mins]=TF[tf], coin=it.c, myTf=tf;
  try{
   const k=await candles(coin,iv,Date.now()-mins*60000,Date.now());
   if(ch!==c||myTf!==tf)return;
-  bars={s,sec,list:k.map(x=>({time:Math.floor(x.t/1000)+JST,open:+x.o,high:+x.h,low:+x.l,close:+x.c}))};
-  s.setData(bars.list);
+  const pf={type:'custom',formatter:p=>fmt(p),minMove:1e-6}, line=k.length>20&&k.filter(x=>x.h===x.l).length/k.length>0.5;
+  const s=line?c.addLineSeries({color:d?'#9aa0a8':'#4a4f57',lineWidth:2,lastValueVisible:false,priceLineVisible:true,priceFormat:pf}):c.addCandlestickSeries({upColor:'#e0403f',downColor:'#2f7fe0',wickUpColor:'#e0403f',wickDownColor:'#2f7fe0',borderVisible:false,lastValueVisible:false,priceLineVisible:true,priceFormat:pf});
+  bars={s,sec,line,list:k.map(x=>({time:Math.floor(x.t/1000)+JST,open:+x.o,high:+x.h,low:+x.l,close:+x.c}))};
+  s.setData(line?bars.list.map(x=>({time:x.time,value:x.close})):bars.list);
   if(base[coin]){s.createPriceLine({price:base[coin],color:txt,lineWidth:1,lineStyle:2,axisLabelVisible:false,title:''});const lg=document.createElement('div');lg.className='lg';lg.textContent='点線＝'+baseName(coin)+' '+fmt(base[coin]);el.appendChild(lg)}
-  c.timeScale().fitContent();
+  const n=bars.list.length;if(n>120)c.timeScale().setVisibleLogicalRange({from:n-120,to:n+3});else c.timeScale().fitContent();
+  if(line){const lg2=document.createElement('div');lg2.className='lg';lg2.style.top='22px';lg2.textContent='取引が少ないので線で表示';el.appendChild(lg2)}
   msg.remove();
   if(px[coin])liveBar(px[coin]);
  }catch(e){if(ch===c)msg.textContent='チャートのデータを取れませんでした'}
@@ -210,8 +212,9 @@ async function makeChart(){
 function liveBar(p){
  if(!bars||!bars.list.length)return;
  const t=Math.floor(Math.floor(Date.now()/1000)/bars.sec)*bars.sec+JST, L=bars.list[bars.list.length-1];
- if(t>L.time){const n={time:t,open:L.close,high:Math.max(L.close,p),low:Math.min(L.close,p),close:p};bars.list.push(n);bars.s.update(n)}
- else{L.high=Math.max(L.high,p);L.low=Math.min(L.low,p);L.close=p;bars.s.update(L)}
+ const up=x=>bars.s.update(bars.line?{time:x.time,value:x.close}:x);
+ if(t>L.time){const n={time:t,open:L.close,high:Math.max(L.close,p),low:Math.min(L.close,p),close:p};bars.list.push(n);up(n)}
+ else{L.high=Math.max(L.high,p);L.low=Math.min(L.low,p);L.close=p;up(L)}
 }
 
 /* data feed */
